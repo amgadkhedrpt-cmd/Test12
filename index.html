@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BodyFix — Ultimate Integrated Payroll & Clinic Dashboard</title>
+<title>BodyFix — Ultimate Payroll & Clinic Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -12,6 +12,7 @@
   --bg:#0E1117;--sf:#161B25;--sf2:#1E2535;--bd:#2A3347;
   --acc:#3B82F6;--grn:#10B981;--amb:#F59E0B;--red:#EF4444;--pur:#8B5CF6;--teal:#34D399;
   --tx:#E8EDF5;--tx2:#8899AA;--tx3:#4A5568;
+  --pt:#3B82F6;--as:#10B981;--sc:#F59E0B;--hk:#8B5CF6;--nu:#34D399;
   --font:'IBM Plex Sans Arabic',sans-serif;--mono:'IBM Plex Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,8 +21,8 @@ html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--t
 ::-webkit-scrollbar-track{background:var(--sf)}
 ::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
 
-/* Shell Structural Design */
-.shell{display:flex;flex-direction:column;min-height:100vh;height:100vh;overflow:hidden}
+/* Shell Layout */
+.shell{display:grid;grid-template-rows:52px 1fr;height:100vh;overflow:hidden}
 .topbar{background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 20px;gap:14px;height:52px;flex-shrink:0}
 .logo{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--acc);text-transform:uppercase;font-family:var(--mono)}
 .logo span{color:var(--tx3)}
@@ -32,73 +33,75 @@ html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--t
 .tbtn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .tbtn.primary:hover{background:#2563EB}
 
-.main{display:grid;grid-template-columns:260px 1fr;flex:1;overflow:hidden}
+.main{display:grid;grid-template-columns:260px 1fr;overflow:hidden}
 
-/* Sidebar Area */
+/* Sidebar */
 .sidebar{background:var(--sf);border-left:1px solid var(--bd);overflow-y:auto;display:flex;flex-direction:column}
 .sb-sec{padding:16px;border-bottom:1px solid var(--bd)}
 .sb-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-family:var(--mono);margin-bottom:10px}
 
-/* Container for Upload Zones */
-.upload-grid { display: flex; flex-direction: column; gap: 4px; }
+.upload-grid { display: flex; flex-direction: column; gap: 2px; }
 
-.uz{border:1px dashed var(--bd);border-radius:9px;padding:12px 10px;cursor:pointer;transition:.18s;text-align:center;position:relative;margin-bottom:6px;background:transparent}
+.uz{border:1px dashed var(--bd);border-radius:9px;padding:11px 10px;cursor:pointer;transition:.18s;text-align:center;position:relative;margin-bottom:7px;background:transparent}
 .uz:hover{border-color:var(--acc);background:rgba(59,130,246,.04)}
 .uz.done{border-color:var(--grn);border-style:solid;background:rgba(16,185,129,.04)}
+.uz input{cursor:pointer}
 .uz-icon{font-size:16px;margin-bottom:2px}
 .uz-name{font-size:11px;font-weight:500;color:var(--tx2)}
 .uz.done .uz-name{color:var(--grn)}
 .uz-file{font-size:10px;color:var(--tx3);font-family:var(--mono);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.run-btn{width:100%;padding:11px;border-radius:9px;border:none;background:var(--acc);color:#fff;font-family:var(--font);font-weight:600;font-size:13px;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
+.run-btn{width:100%;padding:10px;border-radius:9px;border:none;background:var(--acc);color:#fff;font-family:var(--font);font-weight:600;font-size:13px;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
 .run-btn:hover:not(:disabled){background:#2563EB}
 .run-btn:disabled{background:var(--bd);color:var(--tx3);cursor:not-allowed}
-.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:7px;padding:9px 11px;font-size:11px;color:#FCA5A5;line-height:1.6;margin-top:8px;white-space:pre-line}
+.err{background:rgba(239, 68, 68, 0.12);border:1px solid rgba(239,68,68,.25);border-radius:7px;padding:12px;font-size:12px;color:#FCA5A5;line-height:1.6;margin-top:8px;white-space:pre-line}
 
 .nav{display:flex;flex-direction:column}
-.ni{display:flex;align-items:center;gap:9px;padding:10px 16px;cursor:pointer;transition:.12s;font-size:13px;color:var(--tx2);border-right:2px solid transparent}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;transition:.12s;font-size:13px;color:var(--tx2);border-right:2px solid transparent}
 .ni:hover{background:rgba(255,255,255,.02);color:var(--tx)}
 .ni.on{background:rgba(59,130,246,.08);color:var(--acc);border-right-color:var(--acc)}
 .ni-ic{font-size:14px;width:18px;text-align:center}
-
 .sc{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--sf2);border-radius:7px;margin-bottom:5px}
 .sc-l{font-size:11px;color:var(--tx2)}.sc-v{font-size:12px;font-weight:600;font-family:var(--mono);color:var(--tx)}
 
-/* Content Window */
-.content{overflow-y:auto;padding:24px;flex:1}
+/* Content */
+.content{overflow-y:auto;padding:24px}
 .pg{display:none}.pg.on{display:block}
 
-/* KPIs & Tables styling */
+/* KPI row */
 .kpi-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:24px}
 .kpi{background:var(--sf);border:1px solid var(--bd);border-radius:13px;padding:18px 20px;position:relative;overflow:hidden}
 .kpi::before{content:'';position:absolute;top:0;right:0;left:0;height:2px;background:var(--c,var(--acc))}
 .kv{font-size:22px;font-weight:700;font-family:var(--mono);color:var(--tx);margin-bottom:3px}
-.kl{font-size:12px;color:var(--tx2)}
+.kl{font-size:12px;color:var(--tx2)}.ks{font-size:10px;color:var(--tx3);margin-top:2px;font-family:var(--mono)}
 
+/* Tables */
 .tcard{background:var(--sf);border:1px solid var(--bd);border-radius:13px;overflow:hidden;margin-bottom:20px}
 .thead-row{display:flex;align-items:center;padding:13px 18px;border-bottom:1px solid var(--bd);gap:10px;flex-wrap:wrap}
 .thead-title{font-size:14px;font-weight:600}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{padding:10px 13px;text-align:right;font-size:10px;font-weight:600;color:var(--tx3);font-family:var(--mono);background:var(--sf);white-space:nowrap;border-bottom:1px solid var(--bd)}
+th{padding:10px 13px;text-align:right;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);font-family:var(--mono);background:var(--sf);white-space:nowrap;border-bottom:1px solid var(--bd)}
 td{padding:9px 13px;font-size:12px;color:var(--tx);border-bottom:1px solid rgba(42,51,71,.45);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
+tbody tr.sel td{background:rgba(59,130,246,.07)!important}
 .td-name{font-weight:500;color:var(--tx)}
 .td-m{font-family:var(--mono);font-size:12px}
 .td-pos{color:var(--grn)!important}.td-neg{color:var(--red)!important}.td-acc{color:var(--acc)!important;font-weight:600}
-.badge-match { background: rgba(16, 185, 129, 0.15); color: var(--grn); padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+.badge-match { background: rgba(16, 185, 129, 0.15); color: var(--grn); padding: 2px 6px; border-radius: 4px; }
 
 .progress-container { width: 70px; background: var(--bd); border-radius: 4px; display: inline-block; margin-left: 5px; overflow: hidden; height: 6px; vertical-align: middle; }
 .progress-bar { height: 100%; background: linear-gradient(90deg, #ec4899, #00b4d8); width: 0%; }
 
-/* Mobile & Foldable Responsive Architecture - Prevents 0px Height collapsing */
+/* تظبيط الموبايل والشاشات العريضة (الـ Foldable والتابلت) */
 @media (max-width: 1024px) {
-  .shell { display: flex; flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
-  .topbar { position: sticky; top: 0; z-index: 100; flex-shrink: 0; }
-  .main { display: flex; flex-direction: column; grid-template-columns: 1fr; overflow: visible; }
+  .shell { display: block; height: auto; min-height: 100vh; overflow: visible; }
+  .topbar { position: sticky; top: 0; z-index: 100; height: 52px; }
+  .main { display: block; overflow: visible; }
   .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--bd); overflow: visible; }
-  .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-  .content { overflow: visible; padding: 16px; }
+  .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 5px 0; }
+  .content { overflow: visible; padding: 15px; }
 }
 </style>
 </head>
@@ -107,9 +110,9 @@ tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
 
   <div class="topbar">
     <div class="logo">BodyFix <span>/ Payroll</span></div>
-    <div class="topbar-mid" id="periodLbl">— ارفع الـ 5 ملفات للبدء</div>
+    <div class="topbar-mid" id="periodLbl">— ارفع الـ 6 ملفات للبدء</div>
     <div class="topbar-right">
-      <button class="tbtn primary" onclick="exportExcel()">Loc الشامل إكسل ⬇</button>
+      <button class="tbtn primary" onclick="exportExcel()">⬇ تصدير إكسل الشامل</button>
     </div>
   </div>
 
@@ -122,36 +125,43 @@ tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
           <div class="uz" id="uz-emp">
             <div class="uz-icon" id="ui-emp">👥</div>
             <div class="uz-name">1. كشف الموظفين والرواتب *</div>
-            <div class="uz-file" id="uf-emp">اضغط هنا للاختيار</div>
+            <div class="uz-file" id="uf-emp">اضغط للاختيار</div>
             <input type="file" id="fi-emp" accept=".xlsx,.xls" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'emp')">
           </div>
 
           <div class="uz" id="uz-att">
             <div class="uz-icon" id="ui-att">⏱</div>
             <div class="uz-name">2. ملف البصمة الخام *</div>
-            <div class="uz-file" id="uf-att">اضغط هنا للاختيار</div>
+            <div class="uz-file" id="uf-att">اضغط للاختيار</div>
             <input type="file" id="fi-att" accept=".xlsx,.xls" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'att')">
           </div>
 
           <div class="uz" id="uz-appts">
             <div class="uz-icon" id="ui-appts">📅</div>
             <div class="uz-name">3. ملف المواعيد *</div>
-            <div class="uz-file" id="uf-appts">اضغط هنا للاختيار</div>
+            <div class="uz-file" id="uf-appts">اضغط للاختيار</div>
             <input type="file" id="fi-appts" accept=".xlsx,.xls" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'appts')">
           </div>
 
           <div class="uz" id="uz-ops">
             <div class="uz-icon" id="ui-ops">🚀</div>
             <div class="uz-name">4. ملف العمليات *</div>
-            <div class="uz-file" id="uf-ops">اضغط هنا للاختيار</div>
+            <div class="uz-file" id="uf-ops">اضغط للاختيار</div>
             <input type="file" id="fi-ops" accept=".xlsx,.xls" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'ops')">
           </div>
 
           <div class="uz" id="uz-enc">
             <div class="uz-icon" id="ui-enc">✅</div>
             <div class="uz-name">5. ملف المنجز الفعلي *</div>
-            <div class="uz-file" id="uf-enc">اضغط هنا للاختيار</div>
+            <div class="uz-file" id="uf-enc">اضغط للاختيار</div>
             <input type="file" id="fi-enc" accept=".xlsx,.xls" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'enc')">
+          </div>
+
+          <div class="uz" id="uz-doc">
+            <div class="uz-icon" id="ui-doc">❌</div>
+            <div class="uz-name">6. أخطاء الكومبليت</div>
+            <div class="uz-file" id="uf-doc">اضغط للاختيار (اختياري)</div>
+            <input type="file" id="fi-doc" accept=".xlsx,.xls" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10" onchange="sf(this,'doc')">
           </div>
         </div>
 
@@ -178,7 +188,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
     <div class="content">
       <div id="emptyMsg" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:14px;color:var(--tx3)">
         <div style="font-size:48px;opacity:.2">📂</div>
-        <div style="font-size:14px">يرجى رفع الـ 5 ملفات كاملة لتفعيل لوحة التحكم والتحليل المدمج</div>
+        <div style="font-size:14px">يرجى رفع الـ 5 ملفات الأساسية لتفعيل لوحة التحكم والتحليل المدمج</div>
       </div>
 
       <div class="pg" id="pg-overview">
@@ -206,7 +216,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
           <div class="tw">
             <table>
               <thead><tr>
-                <th>اسم الدكتور</th><th>كشف ع ط</th><th>جلسة ع ط</th><th>كشف تغذية</th><th>متابعة تغذية</th><th>جلسات تخسيس</th><th>حجامة</th><th>ريكفري</th><th>تيكار</th><th>إجمالي</th>
+                <th>اسم الدكتور</th><th>كشف ع ط</th><th>جلسة ع ط</th><th>كشف تغذية</th><th>متابعة تغذية</th><th>جلسات تخسيس</th><th>حجامة</th><th>ريكفري</th><th>تيكار</th><th>أخطاء كومبليت</th><th>إجمالي المستحق</th>
               </tr></thead>
               <tbody id="sessionsTb"></tbody>
             </table>
@@ -230,7 +240,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
 
       <div class="pg" id="pg-attendance">
         <div class="tcard">
-          <div class="thead-row"><span class="thead-title">🔍 تدقيق غيابات الـ UT اليدوية ضد حركات جهاز البصمة</span></div>
+          <div class="thead-row"><span class="thead-title">🔍 سجل الحضور وتدقيق غيابات الـ UT اليدوية ضد حركات جهاز البصمة</span></div>
           <div class="tw">
             <table>
               <thead><tr>
@@ -339,6 +349,21 @@ async function runProcess() {
     } else { opsRows = await readXL(FILES.ops); }
 
     const encRows = await readXL(FILES.enc);
+    
+    // جلب ملف أخطاء الكومبليت إن وُجد (اختياري)
+    let docMap = {};
+    if (FILES.doc) {
+        const docRows = await readXL(FILES.doc);
+        docRows.forEach(r => {
+            let keys = Object.keys(r);
+            let docNameKey = keys.find(k => k.includes('الدكتور') || k.includes('الطبيب')) || keys[0];
+            let errCountKey = keys.find(k => k.includes('خطأ') || k.includes('عدد') || k.includes('أخطاء')) || keys[1];
+            if(r[docNameKey]) {
+                let mDoc = matchName(r[docNameKey], refNames_global_temp || []);
+                docMap[mDoc] = (docMap[mDoc] || 0) + (n(r[errCountKey]) || 1);
+            }
+        });
+    }
 
     if (!staffRows.length) throw new Error('ملف الموظفين فارغ أو غير صحيح.');
 
@@ -352,20 +377,38 @@ async function runProcess() {
     let basicKey = sKeys.find(k => k.includes('الأساسي') || k.includes('الراتب')) || sKeys[4];
     let utKey = sKeys.find(k => k.toLowerCase().includes('ut') || k.includes('غياب')) || sKeys[5];
 
+    // حفظ الأسماء في سكوب متاح عشان ملف الكومبليت يلقطها
+    window.refNames_global_temp = [];
     staffRows.forEach(row => {
         let officialName = cleanName(row[nameKey]);
         if (!officialName || officialName.includes("الاسم") || !isNaN(officialName)) return;
         refNames.push(officialName);
+        window.refNames_global_temp.push(officialName);
+        
         staffMetadata[officialName] = {
-            job: row[roleKey] || "غير محدد",
+            job: (row[roleKey] || "غير محدد").toString(), // الحماية من خطأ النوع ومنع الكراش التفصيلي
             branch: (row[branchKey] || "الهرم").toString().trim(),
             basic: parseFloat(row[basicKey]) || 0,
             utDays: parseFloat(row[utKey]) || 0,
-            attendanceCount: 0, totalDelay: 0, totalOT: 0, sec02: 0,
+            attendanceCount: 0, totalDelay: 0, totalOT: 0, sec02: 0, docErrors: 0,
             prod: { kashf_pt: 0, pt_session: 0, kashf_nut: 0, follow_nut: 0, weight_loss: 0, hegama: 0, recovery: 0, tecar: 0, total_sessions: 0 },
             opsCount: 0, encCount: 0
         };
     });
+
+    // إعادة المعالجة بعد تعبئة الأسماء لربط الـ docMap
+    if (FILES.doc) {
+        const docRows = await readXL(FILES.doc);
+        docRows.forEach(r => {
+            let keys = Object.keys(r);
+            let docNameKey = keys.find(k => k.includes('الدكتور') || k.includes('الطبيب') || k.includes('الاسم')) || keys[0];
+            let errCountKey = keys.find(k => k.includes('أخطاء') || k.includes('عدد') || k.includes('خطأ')) || keys[1];
+            let mDoc = matchName(r[docNameKey], refNames);
+            if (staffMetadata[mDoc]) {
+                staffMetadata[mDoc].docErrors += (n(r[errCountKey]) || 1);
+            }
+        });
+    }
 
     let branchTotals = { "الهرم": 0, "الدقي": 0 };
     if (apptsRows.length > 0) {
@@ -409,7 +452,8 @@ async function runProcess() {
 
     refNames.forEach(n => {
         let emp = staffMetadata[n];
-        if (["secretary", "سكرتير", "استقبال", "receptionist"].some(r => emp.job.toLowerCase().includes(r))) {
+        let currentJob = (emp.job || "").toString().toLowerCase(); // حماية نوع متقدمة جداً
+        if (["secretary", "سكرتير", "استقبال", "receptionist"].some(r => currentJob.includes(r))) {
             let b = emp.branch.includes("دقي") ? "الدقي" : "الهرم";
             emp.sec02 = branchTotals[b] || 0;
         }
@@ -439,7 +483,7 @@ async function runProcess() {
     }
 
     let atKeys = Object.keys(attnRows[0] || {});
-    let uKey = atKeys.find(k => k.includes('الاسم') || k.toLowerCase().includes('user') || k.includes('المستخدم')) || atKeys[0];
+    let uKey = atKeys.find(k => k.includes('الاسم') || k.toLowerCase().includes('user')) || atKeys[0];
     let cKey = atKeys.find(k => k.includes('حضور') || k.toLowerCase().includes('created')) || atKeys[1];
     let oKey = atKeys.find(k => k.includes('انصراف') || k.toLowerCase().includes('updated')) || atKeys[2];
 
@@ -466,12 +510,14 @@ async function runProcess() {
 
         let checkinTimeVal = checkinDt.getHours() * 60 + checkinDt.getMinutes();
         let officialHour = 14, reqHours = 8;
-        let calcOt = !NO_OVERTIME_ROLES.some(r => staffMetadata[matchedName].job.toLowerCase().includes(r));
+        
+        let currentJob = (staffMetadata[matchedName].job || "").toString().toLowerCase();
+        let calcOt = !NO_OVERTIME_ROLES.some(r => currentJob.includes(r));
 
         let fixedSched = FIXED_SCHEDULES.find(fs => fs.keys.some(k => matchedName.toLowerCase().includes(k)));
         if (fixedSched) {
             officialHour = parseInt(fixedSched.time.split(':')[0]); reqHours = fixedSched.hours;
-        } else if (staffMetadata[matchedName].job.toLowerCase().includes("secretary") || staffMetadata[matchedName].job.includes("سكرتير")) {
+        } else if (currentJob.includes("secretary") || currentJob.includes("سكرتير")) {
             officialHour = Math.abs(checkinTimeVal - (11 * 60)) < Math.abs(checkinTimeVal - (15 * 60)) ? 11 : 15;
             reqHours = 8;
         }
@@ -519,7 +565,7 @@ async function runProcess() {
 function renderDashboardTables() {
     const pBody = document.getElementById('payrollTb'); pBody.innerHTML = "";
     DATA.forEach(emp => {
-        let net = emp.basic + (emp.totalOT * 0.5) - (emp.totalDelay * 0.2) + (emp.sec02 * 0.1);
+        let net = emp.basic + (emp.totalOT * 0.5) - (emp.totalDelay * 0.2) + (emp.sec02 * 0.1) - (emp.docErrors * 10); // خصم رمزي تلقائي للأخطاء
         pBody.innerHTML += `<tr>
             <td class="td-name"><b>${emp.name}</b></td><td>${emp.job}</td><td>${emp.branch}</td>
             <td class="td-m">${fmt(emp.basic)}</td><td class="td-m">${emp.attendanceCount} أيام</td>
@@ -536,7 +582,7 @@ function renderDashboardTables() {
             <td class="td-m">${emp.prod.pt_session}</td><td class="td-m">${emp.prod.kashf_nut}</td>
             <td class="td-m">${emp.prod.follow_nut}</td><td class="td-m">${emp.prod.weight_loss}</td>
             <td class="td-m">${emp.prod.hegama}</td><td class="td-m">${emp.prod.recovery}</td>
-            <td class="td-m">${emp.prod.tecar}</td><td class="td-m td-acc" style="font-weight:bold">${emp.prod.total_sessions}</td>
+            <td class="td-m">${emp.prod.tecar}</td><td class="td-m td-neg" style="font-weight:bold">${emp.docErrors}</td><td class="td-m td-acc" style="font-weight:bold">${emp.prod.total_sessions}</td>
         </tr>`;
     });
 
@@ -564,14 +610,14 @@ function renderDashboardTables() {
 }
 
 function renderKPIsAndCharts() {
-    const tot = DATA.reduce((s,e) => s + (e.basic + (e.totalOT * 0.5) - (e.totalDelay * 0.2) + (e.sec02 * 0.1)), 0);
+    const tot = DATA.reduce((s,e) => s + (e.basic + (e.totalOT * 0.5) - (e.totalDelay * 0.2) + (e.sec02 * 0.1) - (e.docErrors * 10)), 0);
     const avg = tot / DATA.length;
     
     document.getElementById('kpiRow').innerHTML = `
         <div class="kpi" style="--c:var(--acc)"><div class="kv">${fmt(tot)}</div><div class="kl">إجمالي صافي الرواتب الحية</div></div>
         <div class="kpi" style="--c:#10B981"><div class="kv">${fmt(avg)}</div><div class="kl">متوسط راتب الموظف</div></div>
         <div class="kpi" style="--c:#F59E0B"><div class="kv">${DATA.length}</div><div class="kl">إجمالي القوى العاملة نشط</div></div>
-        <div class="kpi" style="--c:#8B5CF6"><div class="kv">${absenceAnalysis.filter(x => x.diff !== 0).length}</div><div class="kl">إجمالي اختلافات غيابات UT</div></div>
+        <div class="kpi" style="--c:#8B5CF6"><div class="kv">${DATA.reduce((s,e)=>s+e.docErrors,0)}</div><div class="kl">إجمالي أخطاء الكومبليت المكتشفة</div></div>
     `;
 
     document.getElementById('statChips').innerHTML = `
@@ -598,8 +644,8 @@ function exportExcel() {
     if (DATA.length === 0) return;
     const wb = XLSX.utils.book_new();
 
-    let sheet1Data = [["الاسم", "الوظيفة", "الفرع", "الراتب الأساسي", "أيام الحضور الفعلي", "إجمالي التأخير (د)", "الأوفر تايم (د)", "Sec02 السكرتارية للفرع", "صافي المرتب المستحق"]];
-    DATA.forEach(e => sheet1Data.push([e.name, e.job, e.branch, e.basic, e.attendanceCount, Math.round(e.totalDelay), e.totalOT, e.sec02, Math.round(e.basic + (e.totalOT*0.5) - (e.totalDelay*0.2) + (e.sec02*0.1))]));
+    let sheet1Data = [["الاسم", "الوظيفة", "الفرع", "الراتب الأساسي", "أيام الحضور الفعلي", "إجمالي التأخير (د)", "الأوفر تايم (د)", "Sec02 السكرتارية للفرع", "أخطاء الكومبليت", "صافي المرتب المستحق"]];
+    DATA.forEach(e => sheet1Data.push([e.name, e.job, e.branch, e.basic, e.attendanceCount, Math.round(e.totalDelay), e.totalOT, e.sec02, e.docErrors, Math.round(e.basic + (e.totalOT*0.5) - (e.totalDelay*0.2) + (e.sec02*0.1) - (e.docErrors*10))]));
 
     let sheet2Data = [["اسم الدكتور", "المطلوب (Operations)", "المنجز (Encounters)", "الفارق (المتبقي)", "نسبة الإنجاز الكلية"]];
     DATA.forEach(e => { if(e.opsCount > 0 || e.encCount > 0) sheet2Data.push([e.name, e.opsCount, e.encCount, e.opsCount - e.encCount, e.opsCount > 0 ? `${Math.round((e.encCount / e.opsCount) * 100)}%` : '0%']); });
